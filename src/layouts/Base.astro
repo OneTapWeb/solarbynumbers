@@ -1,4 +1,5 @@
 ---
+import { OCTOPUS_REFERRAL, AXLE_REFERRAL } from '../lib/referrals';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource/ibm-plex-sans/400.css';
@@ -7,8 +8,6 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import '../styles/global.css';
 
-const OCTOPUS_REFERRAL = 'https://share.octopus.energy/lush-spark-49';
-const AXLE_REFERRAL = 'https://vpp.axle.energy/landing?ref=R-QADMOHUO';
 
 interface Props {
   title: string;
@@ -156,6 +155,8 @@ const structuredData = {
         <div>
           <p class="kicker">Elsewhere</p>
           <ul>
+            <li><a href="/axle-energy-review/">Axle Energy review</a></li>
+            <li><a href="/intelligent-octopus-go-review/">Intelligent Octopus Go review</a></li>
             <li><a href="/journey/">Install diary</a></li>
             <li><a href="/configs/">Predbat configs</a></li>
             <li><a href="/stats/">Live stats</a></li>
@@ -168,8 +169,8 @@ const structuredData = {
           <p>The two referral links are the only income this site gets, and you get the same
           amount we do.</p>
           <p style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem">
-            <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> £50</a>
-            <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> £25</a>
+            <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="sponsored noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> £50</a>
+            <a class="btn axle" href={AXLE_REFERRAL} rel="sponsored noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> £25</a>
           </p>
         </div>
       </div>
@@ -191,6 +192,17 @@ const structuredData = {
           toggle.focus();
         }
       });
+
+      // Count referral clicks: which link, and from which page. No cookies, and the
+      // server doesn't log the visitor's address for these.
+      const countClick = (ev) => {
+        const href = ev.target.closest?.('a[href]')?.href ?? '';
+        const who = href.startsWith('https://share.octopus.energy/') ? 'octopus'
+          : href.startsWith('https://vpp.axle.energy/') ? 'axle' : null;
+        if (who) navigator.sendBeacon?.(`/ref-click/${who}`);
+      };
+      document.addEventListener('click', countClick);
+      document.addEventListener('auxclick', (ev) => { if (ev.button === 1) countClick(ev); });
 
       // The figures arrive with a nightly upload. If it's late, say so rather than
       // letting an old day pass as yesterday.

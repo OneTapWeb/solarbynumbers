@@ -1,9 +1,9 @@
 ---
+import { OCTOPUS_REFERRAL } from '../lib/referrals';
 import Base from '../layouts/Base.astro';
 import car from '../../data/car.json';
 import stats from '../data/stats.json';
 
-const OCTOPUS_REFERRAL = 'https://share.octopus.energy/lush-spark-49';
 
 const { use, annual_gbp: a, cost_per_mile_p: cpm, replaced, fuel_sensitivity: fs } = car;
 const gbp = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
@@ -312,7 +312,7 @@ const bars = [
     <p>Charging an EV at home? Most of the saving above comes from the overnight rate. The site has no sponsors, and you
     get the same referral payment we do.</p>
     <div class="cta">
-      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="sponsored noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
       <p class="fine mono">share.octopus.energy/lush-spark-49</p>
     </div>
   </div>

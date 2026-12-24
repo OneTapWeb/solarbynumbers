@@ -1,4 +1,5 @@
 ---
+import { OCTOPUS_REFERRAL, AXLE_REFERRAL } from '../lib/referrals';
 import Base from '../layouts/Base.astro';
 import savings from '../../data/savings.json';
 import tariffs from '../../data/tariffs.json';
@@ -8,8 +9,6 @@ import agile from '../../data/agile-profile.json';
 const lowSlot = Math.min(...(agile.slots as number[])).toFixed(0);
 const highSlot = Math.max(...(agile.slots as number[])).toFixed(0);
 
-const OCTOPUS_REFERRAL = 'https://share.octopus.energy/lush-spark-49';
-const AXLE_REFERRAL = 'https://vpp.axle.energy/landing?ref=R-QADMOHUO';
 
 const t = stats.totals as Record<string, number>;
 const m = stats.meta as any;
@@ -249,9 +248,10 @@ const axleFromEvents = axleEarnings - axleTopups;
         £1/kWh{axleTopups > 0 ? `, plus £${axleTopups.toFixed(2)} topping quiet months up to the £10 minimum` : ''}.
         These figures come from Axle's own statement, which
         <a href="/stats/#axle">doesn't always match our meter</a>.
+        <a href="/axle-energy-review/">Our Axle review</a> lists every payment.
       </p>
       <div class="cta">
-        <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> £25 referral</a>
+        <a class="btn axle" href={AXLE_REFERRAL} rel="sponsored noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> £25 referral</a>
         <p class="fine">Got a battery? We both get £25.</p>
       </div>
     </div>
@@ -266,10 +266,10 @@ const axleFromEvents = axleEarnings - axleTopups;
         at {tariffs.current.electricity.night_p}p every night, in time for the heat pump.
         Export started paying 12p on 22 September. Before that,
         <a href="/stats/">£{(t.foregone_export_gbp ?? 0).toFixed(0)} worth of surplus</a> went to the
-        grid unpaid.
+        grid unpaid. <a href="/intelligent-octopus-go-review/">What we've really paid on it</a>.
       </p>
       <div class="cta">
-        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> £50 referral</a>
+        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="sponsored noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> £50 referral</a>
         <p class="fine">Switching? We both get £50.</p>
       </div>
     </div>

@@ -1,8 +1,8 @@
 ---
+import { OCTOPUS_REFERRAL } from '../lib/referrals';
 import Base from '../layouts/Base.astro';
 import hp from '../../data/heat-pump.json';
 
-const OCTOPUS_REFERRAL = 'https://share.octopus.energy/lush-spark-49';
 
 const { hardware, cost, demand, annual_gbp: a, payback_years: p, sensitivity: s, gas_price: g } = hp;
 const gbp = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
@@ -255,7 +255,7 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
     <p>Thinking of switching? The site has no sponsors. The referral links are the only money it makes, and you get the
     same amount we do. You don't need solar or a heat pump; it works for any tariff.</p>
     <div class="cta">
-      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="sponsored noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
       <p class="fine mono">share.octopus.energy/lush-spark-49</p>
     </div>
   </div>

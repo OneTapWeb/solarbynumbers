@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import stats from '../data/stats.json';
 
 const prop = (stats.meta as any).proposal;
+const axle = stats.totals as any;
 // best and worst months so far, for the winter question; only months with most days logged
 const months = (stats.monthly as any[]).filter((m) => m.days >= 20);
 const perDay = (m: any) => m.pv_generation / m.days;
@@ -62,7 +63,22 @@ const faqs: { q: string; a: string; link?: { href: string; label: string } }[] =
   {
     q: 'What is Axle VPP and how does "events-only" mode work with Predbat?',
     a: 'Axle is a virtual power plant that pays you to dispatch your home battery during grid-stress events. It pays £1/kWh with a £10/month minimum, and you typically get four to eight events a month. In events-only mode Predbat keeps full control of the battery the rest of the time. Predbat has built-in Axle support, so it knows about events in advance and can have the battery full beforehand. We also have Predbat run the export itself, as a backup for when Axle\'s own dispatch doesn\'t start.',
-    link: { href: '/stack/', label: 'How VPP fits the stack' },
+    link: { href: '/axle-energy-review/', label: 'Our Axle review, with every payment' },
+  },
+  {
+    q: 'How much can you earn from Axle Energy with a home battery?',
+    a: `Axle has paid us £${axle.axle_earnings.toFixed(2)} for ${axle.axle_events} events since June 2026, with a 15 kWh battery and an 8 kW inverter. It pays £1 for each kWh exported during an event, with a minimum of £10 a month. A smaller inverter exports less in an hour, so it earns less per event.`,
+    link: { href: '/axle-energy-review/', label: 'Month by month' },
+  },
+  {
+    q: 'Is there an Axle Energy referral offer?',
+    a: 'Yes. As of December 2026, someone who joins Axle through an existing member\'s referral link gets £25, and so does the member. Our link is https://vpp.axle.energy/landing?ref=R-QADMOHUO (code R-QADMOHUO), and we earn £25 if you use it.',
+    link: { href: '/axle-energy-review/#referral', label: 'Our Axle referral link' },
+  },
+  {
+    q: 'Is there an Octopus Energy referral offer, and how do you get it?',
+    a: 'Yes. As of December 2026, a home that switches to Octopus Energy through a customer\'s referral link gets £50 credit, and so does the customer. You have to sign up on Octopus\'s own website from the link; joining through a comparison site doesn\'t count. The credit is added after the switch completes and the first Direct Debit is taken. Our link is https://share.octopus.energy/lush-spark-49, and we get £50 if you use it.',
+    link: { href: '/intelligent-octopus-go-review/#referral', label: 'Our Octopus referral link' },
   },
   {
     q: 'How can you publish Home Assistant energy data to a website automatically?',

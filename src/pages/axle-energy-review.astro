@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import Referral from '../components/Referral.astro';
+import stats from '../data/stats.json';
+import tariffs from '../../data/tariffs.json';
+
+const t = stats.totals as any;
+const m = stats.meta as any;
+const events = (stats as any).axle_event_list as { date: string; gbp: number; events: number; paid: boolean }[];
+const p2 = (n: number) => `£${n.toFixed(2)}`;
+const day = (iso: string) =>
+  new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const monthName = (mo: string) =>
+  new Date(mo + '-15T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const months = stats.monthly.filter((x: any) => x.axle_events || x.axle_earnings);
+const paidEvents = events.filter((e) => e.gbp > 0).reduce((n, e) => n + e.events, 0);
+const missed = events.filter((e) => e.gbp === 0);
+const eventMoney = t.axle_earnings - t.axle_topups;
+const JOINED = '2026-06-10';
+const perMonth = t.axle_earnings / ((Date.parse(m.last_date) - Date.parse(JOINED)) / 864e5 / 30.44);
+const night = tariffs.current.electricity.night_p;
+const refill = night / 0.9;
+
+const title = 'Axle Energy review: what our battery has earned';
+const description = `Axle Energy has paid us ${p2(t.axle_earnings)} for ${t.axle_events} grid events since June 2026 with a 15 kWh Sigenergy battery. Every payment, and what went wrong.`;
+const jsonLd = {
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2026-12-24',
+  dateModified: m.last_date > '2026-12-24' ? m.last_date : '2026-12-24',
+  mainEntityOfPage: 'https://solarbynumbers.co.uk/axle-energy-review/',
+  image: 'https://solarbynumbers.co.uk/og-image.png',
+  author: { '@id': 'https://solarbynumbers.co.uk/#publisher' },
+  publisher: { '@id': 'https://solarbynumbers.co.uk/#publisher' },
+  about: { '@type': 'Organization', name: 'Axle Energy', url: 'https://axle.energy/' },
+};
+---
+
+<Base title={title} description={description} ogType="article" published="2026-12-24" jsonLd={jsonLd}>
+  <div class="page-head">
+    <h1>Axle Energy review: what our battery has earned</h1>
+    <p class="lede">
+      Axle has paid us <strong>{p2(t.axle_earnings)}</strong> since we joined on 10 June 2026, about
+      <strong>£{perMonth.toFixed(0)} a month</strong>, for {t.axle_events} grid events with a 15 kWh
+      Sigenergy battery. It's been worth doing. {missed.length} events paid nothing, and we had to add
+      our own automation to stop that happening again.
+    </p>
+    <p class="muted mono">figures to {day(m.last_date)}</p>
+  </div>
+
+  <div class="note">
+    <p><strong>We earn from this page.</strong> If you join through <a href="#referral">our referral
+    link</a>, you get £25 and so do we. The payments below are what we've had, including the £0 ones.</p>
+  </div>
+
+  <div class="section-head"><h2>What Axle has paid us, month by month</h2></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Month</th><th class="num">Events</th><th class="num">From events</th><th class="num">Top-up</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        {months.map((x: any) => (
+          <tr>
+            <td>{monthName(x.month)}</td>
+            <td class="num">{x.axle_events}</td>
+            <td class="num">{p2(x.axle_earnings - x.axle_topups)}</td>
+            <td class="num">{x.axle_topups ? p2(x.axle_topups) : '—'}</td>
+            <td class="num">{p2(x.axle_earnings)}</td>
+          </tr>
+        ))}
+        <tr class="total"><td>Total</td><td class="num">{t.axle_events}</td><td class="num">{p2(eventMoney)}</td><td class="num">{p2(t.axle_topups)}</td><td class="num">{p2(t.axle_earnings)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    The events that paid averaged {p2(eventMoney / paidEvents)} each. A top-up brings a quiet
+    month up to the £10 minimum and is paid at the start of the next month, so June's shows under July.
+    {m.axle_ledger_as_of && <> Events up to {day(m.axle_ledger_as_of)} are the amounts Axle paid. Later ones
+    are our own export meter at £1/kWh, which has usually been within a few percent.</>}
+  </p>
+
+  <div class="section-head"><h2>How Axle works</h2></div>
+  <p class="lede">
+    Axle Energy runs a virtual power plant: when the grid is short of power, it has thousands of home
+    batteries export at once. You're paid <strong>£1 for every kWh you export</strong> during an event,
+    with a <strong>£10 a month minimum</strong>. An event usually lasts an hour. Axle says to expect three
+    to six a month, tells you the day before, and lets you opt out of any of them.
+  </p>
+  <p class="lede">
+    You keep your supplier, your import tariff and your export tariff, and your export tariff still pays
+    for the same kWh. At our {night}p overnight rate it costs about {refill.toFixed(0)}p to put back a kWh
+    that earned £1.
+  </p>
+
+  <div class="section-head"><h2>What went wrong</h2></div>
+  <ul style="max-width:40rem">
+    <li><strong>6 September 2026, £0.</strong> The Axle key we'd given Predbat had stopped working, so
+    Predbat didn't know about the event and the battery started it at 2.9%.</li>
+    <li><strong>3 October 2026, £0.</strong> Axle never took control of the battery, and Predbat was in a
+    mode that doesn't export.</li>
+    <li><strong>1 November 2026, £0.</strong> The car was charging during the event, and Predbat was
+    holding the battery back because of it.</li>
+  </ul>
+  <p class="lede">
+    After the third we wrote a Home Assistant automation that tops the battery up before an event if it's
+    short, and makes Predbat export if Axle doesn't. Two of the three were
+    down to our Predbat setup, so with a simpler system you may never see them.
+  </p>
+
+  <div class="section-head"><h2>Using Axle with Sigenergy, Home Assistant and Predbat</h2></div>
+  <p class="lede">
+    Axle connects to a Sigenergy system through Sigenergy's cloud, using your system ID. Ours was rejected
+    at first because the inverter had been swapped a few hours earlier. Our first event also ran at 5.5 kW,
+    most likely because Axle had us down as a 6 kW system. We emailed them, and by August events were
+    running at the full 8 kW.
+  </p>
+  <p class="lede">
+    You don't need Home Assistant to use Axle. If you do run it, there's an Axle integration, and Predbat
+    can read upcoming events and have the battery full in time. <a href="/stack/">How our setup works</a>,
+    and <a href="/journey/2026-06-16-first-axle-event/">what happened in our first event</a>.
+  </p>
+
+  <div class="section-head"><h2>Is Axle worth it?</h2></div>
+  <p class="lede">
+    For us, yes: about £{perMonth.toFixed(0)} a month for very little cost. What you'd get depends mostly
+    on how much your battery can export in an hour. Our inverter manages 8 kW. One that manages 3.6 kW
+    would earn at most £3.60 for the same hour, so you'd lean on the £10 minimum more often.
+  </p>
+  <p class="lede">It won't suit you if:</p>
+  <ul style="max-width:40rem">
+    <li>your tariff already controls your battery, as Intelligent Octopus Flux does, because Axle won't
+    accept it</li>
+    <li>you don't have a working smart meter</li>
+    <li>you want to keep a reserve for power cuts, as an event can run the battery close to empty (you can
+    opt out of individual events)</li>
+  </ul>
+
+  <div class="section-head"><h2>How to join</h2></div>
+  <ol style="max-width:40rem">
+    <li>Check your inverter is supported. In December 2026 Axle listed AlphaESS, Solis, Fox ESS, GivEnergy,
+    SolaX, Sigenergy, SolarEdge, LuxPower, Hanchu ESS, Eleven Energy and Fogstar.</li>
+    <li>Have a recent electricity bill to hand. You don't need an export tariff or an MCS certificate for
+    events only. We joined three months before our export tariff started.</li>
+    <li>Sign up and connect the battery.</li>
+    <li>After your first event, check your battery went back to its normal settings.</li>
+  </ol>
+
+  <Referral who="axle" />
+
+  <div class="section-head"><h2>Every event so far</h2></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Date</th><th class="num">£</th><th>Source</th></tr></thead>
+      <tbody>
+        {[...events].reverse().map((e) => (
+          <tr><td>{day(e.date)}{e.events > 1 && ` (${e.events} events)`}</td><td class="num">{p2(e.gbp)}</td><td>{e.paid ? 'paid by Axle' : 'our meter'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>

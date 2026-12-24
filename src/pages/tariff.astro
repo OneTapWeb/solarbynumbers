@@ -1,10 +1,9 @@
 ---
+import { OCTOPUS_REFERRAL, AXLE_REFERRAL } from '../lib/referrals';
 import Base from '../layouts/Base.astro';
 import profile from '../../data/agile-profile.json';
 import t from '../../data/tariffs.json';
 
-const OCTOPUS_REFERRAL = 'https://share.octopus.energy/lush-spark-49';
-const AXLE_REFERRAL = 'https://vpp.axle.energy/landing?ref=R-QADMOHUO';
 
 const { current: cur, comparison: cmp } = t;
 const elec = cur.electricity;
@@ -174,6 +173,9 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
     </tbody>
   </table>
 
+  <p>That's the modelling. For the actual monthly costs so far, see our
+  <a href="/intelligent-octopus-go-review/">Intelligent Octopus Go review</a>.</p>
+
   <div class="note">
     <p><strong>A correction on Agile.</strong> An earlier version of this page said Agile came out
     about £100/yr cheaper than Intelligent Octopus Go. That was a bug in our model. The battery
@@ -197,16 +199,16 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
       <p>Thinking of switching? The site has no sponsors. The referral links are the only money it makes, and you get the
       same amount we do. You don't need solar; it works for any tariff.</p>
       <div class="cta">
-        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="sponsored noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
         <p class="fine mono">share.octopus.energy/lush-spark-49</p>
       </div>
     </div>
     <div class="card referral">
       <h2 style="margin:0"><img src="/axle-logo-black.png" width="2567" height="1167" alt="" class="axle-logo-inline" /> Axle · we both get £25</h2>
       <p>Got a battery already? Axle pays £1/kWh for each grid-balancing event, with a £10 monthly minimum. In events-only
-      mode Predbat runs the battery the rest of the time. <a href="/stats/#axle">What it's paid us so far →</a></p>
+      mode Predbat runs the battery the rest of the time. <a href="/axle-energy-review/">Our Axle review →</a></p>
       <div class="cta">
-        <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> Claim £25</a>
+        <a class="btn axle" href={AXLE_REFERRAL} rel="sponsored noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> Claim £25</a>
       </div>
     </div>
   </div>

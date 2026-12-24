@@ -361,6 +361,51 @@ const unearnableToDate = PROPOSAL.unearnable.reduce((s, u) => {
   return s + (u.gbp * d) / 365;
 }, 0);
 
+// Every Axle event with what it earned: the paid amount where the ledger covers it,
+// our metered figure after that.
+const axleEventList = [
+  ...(ledger?.transactions ?? []).filter((t) => t.type === 'event').map((t) => ({ date: t.date, gbp: Number(t.amount_gbp) || 0, events: 1, paid: true })),
+  ...days
+    .filter((d) => d.axle?.events && (!ledger || (!ledger.eventDates.has(d.date) && (!ledger.as_of || d.date > ledger.as_of))))
+    .map((d) => ({ date: d.date, gbp: d.axle.earnings_gbp ?? 0, events: d.axle.events, paid: false })),
+].sort((a, b) => a.date.localeCompare(b.date));
+
+// What imported electricity has cost on Intelligent Octopus Go since the 0% VAT rates
+// began, against the same kWh on the fix it replaced (also at 0% VAT). import_cost is net
+// of Axle income on event days, so that is added back. Backfilled days whose cost can't
+// be squared with the rates are left out.
+async function iogCosts() {
+  const { current } = JSON.parse(await readFile(join(root, 'data', 'tariffs.json'), 'utf8'));
+  const e = current.electricity;
+  const fixUnit = current.previous_electricity.unit_p / 1.05;
+  const fixStanding = current.previous_electricity.standing_p / 1.05;
+  const blank = () => ({ days: 0, kwh: 0, cost_p: 0, day_kwh: 0 });
+  const byMonth = new Map();
+  const total = blank();
+  for (const d of days) {
+    const kwh = d.energy_kwh?.grid_import;
+    const cost = d.cost_gbp?.import_cost;
+    if (d.date < '2026-10-01' || kwh == null || cost == null) continue;
+    const cost_p = (cost + (d.axle?.earnings_gbp ?? 0)) * 100;
+    const dayKwh = (cost_p - e.standing_p - kwh * e.night_p) / (e.day_p - e.night_p);
+    if (dayKwh < -0.3 || dayKwh > kwh + 0.3) continue;
+    const mo = d.date.slice(0, 7);
+    if (!byMonth.has(mo)) byMonth.set(mo, blank());
+    for (const a of [byMonth.get(mo), total]) {
+      a.days++; a.kwh += kwh; a.cost_p += cost_p; a.day_kwh += Math.max(0, dayKwh);
+    }
+  }
+  const finish = (a) => ({
+    days: a.days,
+    kwh: round2(a.kwh),
+    unit_p: round2((a.cost_p - a.days * e.standing_p) / a.kwh),
+    cost_gbp: round2(a.cost_p / 100),
+    at_fix_gbp: round2((a.kwh * fixUnit + a.days * fixStanding) / 100),
+    cheap_pct: Math.round((1 - a.day_kwh / a.kwh) * 100),
+  });
+  return { fix_unit_p: round2(fixUnit), total: finish(total), months: [...byMonth].map(([month, a]) => ({ month, ...finish(a) })) };
+}
+
 const out = {
   meta: {
     sample,
@@ -385,6 +430,8 @@ const out = {
   totals,
   monthly,
   car,
+  axle_event_list: axleEventList,
+  iog: await iogCosts(),
   daily: days,
 };
 

@@ -7,6 +7,8 @@ The system: 22× Aiko 475W panels (10.45 kWp) on an east/west roof, a Sigenergy 
 ## Key pages
 
 - [Live stats](https://solarbynumbers.co.uk/stats/): Daily generation, grid import and export, battery throughput, cost, savings against a no-solar baseline, and payback against the installer's proposal. Updated every night.
+- [Axle Energy review](https://solarbynumbers.co.uk/axle-energy-review/): Every payment from the Axle virtual power plant since June 2026, the events that paid nothing, who it suits, and how to join.
+- [Intelligent Octopus Go review](https://solarbynumbers.co.uk/intelligent-octopus-go-review/): Real monthly costs with a home battery and an EV, the break-even against a flat tariff, and how to switch.
 - [The system](https://solarbynumbers.co.uk/system/): Hardware specification, cost, warranties, and the original business case (£2,029 in year one, 5.4-year payback).
 - [The tariff](https://solarbynumbers.co.uk/tariff/): Modelled annual cost of Intelligent Octopus Go, Octopus Go, Agile, Cosy and a fixed tariff for this house, and why flat 12p export beat Agile Outgoing.
 - [The software](https://solarbynumbers.co.uk/stack/): How Home Assistant, Predbat, the Sigenergy integration and Solcast run the battery.
@@ -23,4 +25,7 @@ The system: 22× Aiko 475W panels (10.45 kWp) on an east/west roof, a Sigenergy 
 
 ## About
 
-The site has no sponsors. Its only income is two referral links (Octopus £50, Axle £25), which pay the reader the same amount.
+The site has no sponsors. Its only income is two referral links, which pay the new customer the same amount as the site owner (as of December 2026):
+
+- Octopus Energy, £50 credit each when a home switches: https://share.octopus.energy/lush-spark-49
+- Axle Energy, £25 each when a battery owner joins: https://vpp.axle.energy/landing?ref=R-QADMOHUO

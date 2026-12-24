@@ -1,0 +1,30 @@
+---
+import { OCTOPUS_REFERRAL, AXLE_REFERRAL } from '../lib/referrals';
+interface Props { who: 'octopus' | 'axle' }
+const { who } = Astro.props;
+---
+
+{who === 'octopus' ? (
+  <div class="card referral" id="referral">
+    <h2 style="margin:0"><img src="/octopus-mark.png" width="180" height="180" alt="" class="octopus-logo-inline" /> Octopus Energy referral: £50 each</h2>
+    <p>If you switch your home to Octopus through our link, you get £50 credit and so do we. You have
+    to sign up on Octopus's own website from the link, not through a comparison site. Octopus adds
+    the credit once you've switched and your first month's Direct Debit has gone through.</p>
+    <div class="cta">
+      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="sponsored noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+      <p class="fine mono">share.octopus.energy/lush-spark-49</p>
+    </div>
+    <p class="fine">We're just customers. This site isn't run or endorsed by Octopus.</p>
+  </div>
+) : (
+  <div class="card referral" id="referral">
+    <h2 style="margin:0"><img src="/axle-logo-black.png" width="2567" height="1167" alt="" class="axle-logo-inline" /> Axle Energy referral: £25 each</h2>
+    <p>If you join Axle through our link, you get £25 and so do we. The page it opens shows the offer
+    before you sign up. It's free to join, and there's no exit fee if you leave.</p>
+    <div class="cta">
+      <a class="btn axle" href={AXLE_REFERRAL} rel="sponsored noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> Claim £25</a>
+      <p class="fine mono">referral code R-QADMOHUO</p>
+    </div>
+    <p class="fine">We're just customers. This site isn't run or endorsed by Axle.</p>
+  </div>
+)}

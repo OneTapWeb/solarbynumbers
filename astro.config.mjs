@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // Pages whose figures change with each nightly upload, dated by the newest daily file.
-const NIGHTLY = ['/', '/stats/', '/ev/', '/faq/'];
+const NIGHTLY = ['/', '/stats/', '/ev/', '/faq/', '/axle-energy-review/', '/intelligent-octopus-go-review/'];
 const lastDay = readdirSync(new URL('./data/daily/', import.meta.url))
   .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
   .sort()
