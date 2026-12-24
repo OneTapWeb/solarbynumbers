@@ -2,7 +2,7 @@
 
 Source for [solarbynumbers.co.uk](https://solarbynumbers.co.uk) — one UK household's
 solar + battery install (22× Aiko 475W / 10.45 kWp, Sigenergy EC 8.0SP, 15.06 kWh
-SigenStor, Octopus Agile, Home Assistant + Predbat), documented with real daily data.
+SigenStor, Intelligent Octopus Go, Home Assistant + Predbat), documented with real daily data.
 
 ## How it works
 

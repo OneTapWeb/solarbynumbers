@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import tariffs from '../../data/tariffs.json';
+const elec = tariffs.current.electricity;
 ---
 
-<Base title="The stack" description="How Home Assistant, Predbat, Sigenergy, Intelligent Octopus Go and Solcast run a UK solar and battery system automatically, including the pipeline that publishes this site's stats.">
+<Base title="Home Assistant and Predbat with Sigenergy" description="How Home Assistant, Predbat and Solcast run a Sigenergy battery on Intelligent Octopus Go, using a £50 second-hand PC and free software.">
   <div class="page-head">
-    <h1>The software</h1>
+    <h1>Running a Sigenergy battery with Home Assistant and Predbat</h1>
     <p class="lede">
       Home Assistant on a <strong>£50 second-hand Dell OptiPlex</strong>, running Predbat, which
-      replans every half hour using half-hourly prices and a Solcast forecast. It breaks down into
-      four layers, below. All the software is free.
+      replans every half hour using the tariff prices and a Solcast forecast. All the software is
+      free.
     </p>
   </div>
 
@@ -18,8 +20,8 @@ import Base from '../layouts/Base.astro';
       <div>
         <h2>Read everything</h2>
         <p>The inverter speaks Modbus TCP over the local network. Every meter, cell voltage and
-        MPPT string ends up in Home Assistant (over 250 entities, all local). Nothing leaves the
-        house except the nightly summary that feeds this site.</p>
+        MPPT string ends up in Home Assistant (over 250 entities). It's all read locally, without going through
+        Sigenergy's cloud.</p>
         <p class="parts">Home Assistant OS · Sigenergy ESS integration · SQLite recorder</p>
       </div>
     </div>
@@ -28,8 +30,9 @@ import Base from '../layouts/Base.astro';
       <div>
         <h2>Forecast the day</h2>
         <p>Solcast gives two forecasts a day for each roof plane, east and west modelled
-        separately. On Intelligent Octopus Go the prices are fixed (8p overnight, 34.72p the rest
-        of the day, 12p for export), so the unknowns are the weather and the house's load.</p>
+        separately. On Intelligent Octopus Go the prices are fixed ({elec.night_p}p overnight,
+        {' '}{elec.day_p}p the rest of the day, 12p for export), so the unknowns are the weather and
+        the house's load.</p>
         <p class="parts">Solcast · Octopus Energy integration · tariff rates</p>
       </div>
     </div>
@@ -48,8 +51,8 @@ import Base from '../layouts/Base.astro';
       <div>
         <h2>Publish it</h2>
         <p>At 00:15 an automation rolls up the day, compares it with Predbat's no-solar baseline,
-        and pushes one JSON file to this site's GitHub repo. A GitHub Action rebuilds and deploys.
-        Nobody edits the figures by hand.</p>
+        and pushes one JSON file to this site's GitHub repo. A GitHub Action rebuilds and deploys
+        the site.</p>
         <p class="parts">rest_command → GitHub Contents API · Actions · static build</p>
       </div>
     </div>
@@ -85,8 +88,8 @@ import Base from '../layouts/Base.astro';
     <p><strong>How the battery gets used:</strong> the export rate is a flat 12p all day, so
     there's no export peak to aim for, and the battery mostly feeds the house. In order of value
     per kWh: avoid evening peak import, then the £1/kWh VPP events, then avoid standard-rate
-    import, and export at 12p only when there's nothing better. Predbat works this out from the
-    rates; we haven't written any of it as fixed rules.</p>
+    import, and export at 12p only when there's nothing better. Predbat works most of this out from
+    the rates. The exception is VPP events, which have their own automation (below).</p>
   </div>
 
   <div class="section-head"><h2>The pieces</h2></div>
@@ -95,7 +98,7 @@ import Base from '../layouts/Base.astro';
     <tbody>
       <tr><td>OS</td><td>Home Assistant OS (x86-64)</td><td>Runs on the OptiPlex's SSD, which copes with the statistics database far better than a Pi's SD card</td></tr>
       <tr><td>Inverter link</td><td>Sigenergy ESS integration (HACS)</td><td>Modbus TCP on port 502. Over 250 entities, all local, no cloud</td></tr>
-      <tr><td>Tariff</td><td>Octopus Energy integration (HACS)</td><td>Import and export rates, Saving Sessions, consumption</td></tr>
+      <tr><td>Tariff</td><td>Octopus Energy integration (HACS)</td><td>Import and export rates, consumption</td></tr>
       <tr><td>Forecast</td><td>Solcast (HACS)</td><td>7-day rooftop PV forecast, both roof faces, free hobbyist tier</td></tr>
       <tr><td>Planner</td><td><strong>Predbat</strong> (add-on mode)</td><td>Plans charge and discharge against prices, forecast and learned consumption</td></tr>
       <tr><td>Bridge</td><td>Three small HA automations</td><td>Map Predbat's requested mode onto Sigenergy's EMS controls. <a href="/configs/">See configs</a></td></tr>
@@ -105,21 +108,21 @@ import Base from '../layouts/Base.astro';
   <div class="section-head"><h2>The extras</h2></div>
 
   <h3>Octopus Saving Sessions</h3>
-  <p>The Octopus integration joins every session automatically. Predbat knows about them too: it
-  tops the battery up beforehand, then force-discharges through the session window. A one-hour
-  session usually shifts about 7 kWh, and the Octopoints come out at £3 to £4 per kWh against the
-  10-day baseline. Sessions only run November to March, so they contribute nothing to the numbers
-  on this site yet.</p>
+  <p>We tried these and turned them off in October. They pay you for importing less than usual,
+  and with a full battery we import next to nothing in the evening anyway, so most sessions were
+  worth about 2p. Predbat also added the session bonus to our export rate, and in September it
+  emptied half the battery to the grid for very little. None of the savings on this site come from
+  Saving Sessions.</p>
 
-  <h3><img src="/axle-logo-black.png" alt="Axle" class="axle-logo-inline" /> VPP, events-only</h3>
+  <h3><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-logo-inline" /> VPP, events-only</h3>
   <p>We signed up in June 2026 in <strong>events-only</strong> mode. Axle dispatches the battery four
   to eight times a month when the grid is under strain and pays <strong>£1/kWh</strong>, with a
-  £10/month minimum if there aren't many events. Predbat has Axle support built in: it adds
-  upcoming events to its plan, charges the battery beforehand and hands over control while the
-  event runs. The rest of the time Predbat is in charge. Axle settles through the smart meter, so
-  it was paying for months before our Octopus export was certified, and it was our first export
-  income. If an Axle event falls inside a Saving Session you get paid by both, as the two schemes
-  don't know about each other.</p>
+  £10/month minimum if there aren't many events. Predbat has Axle support built in, so it knows
+  about events in advance. Axle is meant to control the battery itself during an event, but in
+  October and November two events passed with nothing exported. Now a Home Assistant automation
+  tops the battery up beforehand if it's short, and has Predbat run the export if Axle doesn't.
+  Axle settles through the smart meter, so it was paying for months before our Octopus export was
+  certified, and it was our first export income.</p>
 
   <h3>Load shifting</h3>
   <p>Tapo P110 smart plugs on the washing machine, dryer and dishwasher, plus a phone notification
@@ -143,8 +146,8 @@ import Base from '../layouts/Base.astro';
     <li><strong>GitHub Actions</strong> rebuilds the site and rsyncs it to the server. The commit
     history also serves as a record of every day's data.</li>
   </ol>
-  <p>The full pipeline YAML is on the <a href="/configs/">configs page</a> if you want it for your
-  own install.</p>
+  <p>The Predbat and Sigenergy files are on the <a href="/configs/">configs page</a>. The YAML for
+  this publishing step isn't there yet.</p>
 
   <div class="section-head"><h2>Maintenance</h2></div>
   <table>

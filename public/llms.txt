@@ -1,23 +1,26 @@
 # Solar by Numbers
 
-> An independent, non-sponsored public record of one UK household's solar and battery install, with real daily performance data published automatically. Location: Hampshire, United Kingdom. Site: https://solarbynumbers.co.uk
+> An independent, unsponsored record of one UK household's solar and battery install in Hampshire, with daily performance data published automatically. Site: https://solarbynumbers.co.uk
 
-The system: 22× Aiko 475W N-type panels (10.45 kWp) on an east/west roof, a Sigenergy EC 8.0 SP hybrid inverter (8 kW), and a 15.06 kWh SigenStor battery (BAT 6.0 + BAT 10.0, ~14.6 kWh usable). Installed 4 June 2026 for £11,999 at 0% VAT (~£1,148/kWp). Tariff: Octopus Agile import with Outgoing Octopus fixed 12p export. Automated with Home Assistant and Predbat on a £50 refurbished Dell OptiPlex 3050 Micro, with a Solcast forecast and Axle VPP (events-only). Every day's numbers are pushed automatically from Home Assistant each night.
+The system: 22× Aiko 475W panels (10.45 kWp) on an east/west roof, a Sigenergy EC 8.0 SP hybrid inverter (8 kW) and a 15.06 kWh SigenStor battery (14.6 kWh usable). Installed 4 June 2026 for £11,999 at 0% VAT (about £1,148/kWp). Tariff: Intelligent Octopus Go import since 14 September 2026, with Outgoing Octopus flat 12p export paid since 22 September 2026. Run by Home Assistant and Predbat on a £50 refurbished Dell OptiPlex, with a Solcast forecast and Axle VPP in events-only mode. A Skoda Enyaq arrived in July 2026. An Octopus Cosy 9 heat pump is due to replace the gas boiler on 1 February 2027.
 
 ## Key pages
 
-- [The system](https://solarbynumbers.co.uk/system/): Full hardware specification — panels, Sigenergy inverter, SigenStor battery, orientation, warranties, cost, and the original year-one business case (~£1,900–£2,060 projected, ~6.5-year payback).
-- [The stack](https://solarbynumbers.co.uk/stack/): How Home Assistant, Predbat, the Sigenergy ESS integration, Octopus Agile and Solcast run the system automatically, plus the pipeline that publishes this site's data.
-- [The configs](https://solarbynumbers.co.uk/configs/): The actual, sanitised Predbat apps.yaml, the Predbat-to-Sigenergy EMS bridge automations, helpers and energy-dashboard config. Free to copy.
-- [Live stats](https://solarbynumbers.co.uk/stats/): Real daily PV generation, grid import/export, battery throughput, cost and savings vs a no-solar baseline. Published automatically every night.
-- [The tariff](https://solarbynumbers.co.uk/tariff/): Why this home runs Octopus Agile import + fixed 12p export, what happened when Octopus Flux closed to new customers in March 2026, and how the battery strategy changed.
-- [FAQ](https://solarbynumbers.co.uk/faq/): Straight answers on system cost, Aiko 475W east/west output, Sigenergy with Home Assistant/Predbat, Octopus Agile vs Flux, Axle VPP, and publishing HA data automatically.
-- [Install diary](https://solarbynumbers.co.uk/journey/): The day-by-day story of the install, including the wrong-inverter swap.
+- [Live stats](https://solarbynumbers.co.uk/stats/): Daily generation, grid import and export, battery throughput, cost, savings against a no-solar baseline, and payback against the installer's proposal. Updated every night.
+- [The system](https://solarbynumbers.co.uk/system/): Hardware specification, cost, warranties, and the original business case (£2,029 in year one, 5.4-year payback).
+- [The tariff](https://solarbynumbers.co.uk/tariff/): Modelled annual cost of Intelligent Octopus Go, Octopus Go, Agile, Cosy and a fixed tariff for this house, and why flat 12p export beat Agile Outgoing.
+- [The software](https://solarbynumbers.co.uk/stack/): How Home Assistant, Predbat, the Sigenergy integration and Solcast run the battery.
+- [The configs](https://solarbynumbers.co.uk/configs/): Predbat apps.yaml, the Predbat-to-Sigenergy bridge automations, helpers and energy dashboard config. Free to copy.
+- [The car](https://solarbynumbers.co.uk/ev/): Skoda Enyaq running costs against the petrol and diesel cars it replaced, with a measured tracker.
+- [The heat pump](https://solarbynumbers.co.uk/heat-pump/): Modelled cost, savings and payback for an Octopus Cosy 9. Modelled, not measured.
+- [FAQ](https://solarbynumbers.co.uk/faq/): Short answers on cost, summer and winter output, Sigenergy with Predbat, Octopus tariffs and Axle VPP.
+- [Install diary](https://solarbynumbers.co.uk/journey/): Dated posts, including the wrong-inverter swap.
 
 ## Data
 
-- [Daily performance dataset (RSS)](https://solarbynumbers.co.uk/rss.xml): Machine-readable feed of the install journey and daily figures. The underlying daily JSON is committed to the site's GitHub repository, one file per day. Data is CC BY 4.0.
+- [Daily figures (CSV)](https://solarbynumbers.co.uk/data/solar-daily.csv): One row per logged day since 4 June 2026. CC BY 4.0.
+- [Install diary (RSS)](https://solarbynumbers.co.uk/rss.xml)
 
 ## About
 
-This site is independent and has no sponsors. The only revenue is referral links (Octopus £50, Axle £25), which pay the reader as much as the site owner. The purpose is to publish the real-world numbers — including cloudy days — that were hard to find when researching the install, especially for the newer Sigenergy hardware.
+The site has no sponsors. Its only income is two referral links (Octopus £50, Axle £25), which pay the reader the same amount.

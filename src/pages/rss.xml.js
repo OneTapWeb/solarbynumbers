@@ -8,7 +8,7 @@ export async function GET(context) {
   return rss({
     title: 'Solar by Numbers · journey',
     description:
-      'Install diary for a UK solar and battery project: Sigenergy, Predbat, Octopus Agile, and real daily performance data.',
+      'Install diary for a UK solar and battery project: Sigenergy, Predbat, Intelligent Octopus Go and Axle grid events.',
     site: context.site,
     items: posts.map((p) => ({
       title: p.data.title,

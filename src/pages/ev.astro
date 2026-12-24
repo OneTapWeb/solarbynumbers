@@ -14,6 +14,16 @@ const m: any = (stats as any).car;
 const gbp2 = (n: number) => `£${n.toFixed(2)}`;
 const day = (iso: string) =>
   new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+// pump prices since the September baseline: where they peaked and where they are now
+const weekly = car.tracker.pump_prices_weekly as [string, number, number][];
+const dieselPeak = weekly.reduce((hi, w) => (w[2] > hi[2] ? w : hi));
+const latestPump = weekly[weekly.length - 1];
+const monthOf = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { month: 'long' });
+const fuelNow = replaced.cars.reduce(
+  (sum: number, c: any) =>
+    sum + ((c.share * use.miles_per_year * 4.54609) / c.mpg_real) * ((c.fuel === 'diesel' ? latestPump[2] : latestPump[1]) / 100),
+  0,
+);
 const homeKwh = m ? m.kwh.home_offpeak + m.kwh.home_peak : 0;
 
 const allCosts = fs.rows.flatMap((r: any) => r.cost);
@@ -41,25 +51,25 @@ const bars = [
 ---
 
 <Base
-  title="The car"
-  description="A Skoda Enyaq replacing a petrol Qashqai and a diesel Citroen C4. What 10,000 miles a year costs on an overnight tariff against petrol at 167p and diesel at 189p, and how much of the saving is really down to the solar."
+  title="Skoda Enyaq running costs vs petrol and diesel"
+  description="What a Skoda Enyaq costs per mile charged at home on Intelligent Octopus Go, compared with the petrol Qashqai and diesel C4 it replaced. Tracked nightly."
 >
   <div class="page-head">
-    <h1>The car</h1>
+    <h1>What our Skoda Enyaq costs to run</h1>
     <p class="lede">
       A <strong>Skoda Enyaq</strong> arrived in <strong>July 2026</strong> and is now the only car
       on the drive. It replaced two: a <strong>petrol Nissan Qashqai 1.6</strong> and a
       {' '}<strong>diesel Citroen C4</strong>, which did roughly half the mileage each. It's the
-      biggest new electricity load the house has had, and also one of the biggest savings on this
-      site. This page treats those as two separate things.
+      biggest new electricity load the house has had so far, and it still costs far less than the
+      fuel did.
     </p>
   </div>
 
   <div class="note warn">
     <p><strong>A projection, with a measured tracker underneath.</strong> The yearly figures below
     are modelled: the car isn't metered separately from the house, so annual mileage, efficiency
-    and charging losses are estimates. The fuel figures use the economy we actually got from the
-    two cars (not the manufacturer figures) at UK average pump prices in September 2026.
+    and charging losses are estimates. The fuel figures use our estimate of the economy the two
+    cars really got, usually with five of us aboard and often luggage (well below the manufacturer figures), at UK average pump prices in September 2026.
     {m && <> Since {day(m.from)} the car itself reports its mileage, battery and charging to
     Home Assistant, and <a href="#so-far">the running total</a> uses those real numbers.</>}</p>
   </div>
@@ -124,11 +134,11 @@ const bars = [
 
       <div class="ledger">
         <div class="row">
-          <span class="k">Charged at home, overnight ({m.kwh.home_offpeak.toFixed(0)} kWh at {car.tracker.home_tariff.at(-1).offpeak_p}p)</span>
+          <span class="k">Charged at home, cheap rate ({m.kwh.home_offpeak.toFixed(0)} kWh at {car.tracker.home_tariff.at(-1).offpeak_p}p)</span>
           <span class="v">{gbp2((m.kwh.home_offpeak * car.tracker.home_tariff.at(-1).offpeak_p) / 100)}</span>
         </div>
         <div class="row">
-          <span class="k">Charged at home, daytime ({m.kwh.home_peak.toFixed(0)} kWh at {car.tracker.home_tariff.at(-1).peak_p}p)</span>
+          <span class="k">Charged at home, day rate ({m.kwh.home_peak.toFixed(0)} kWh at {car.tracker.home_tariff.at(-1).peak_p}p)</span>
           <span class="v">{gbp2((m.kwh.home_peak * car.tracker.home_tariff.at(-1).peak_p) / 100)}</span>
         </div>
         <div class="row">
@@ -152,11 +162,12 @@ const bars = [
       <p class="caption">
         Updated nightly. The mileage and battery level come from the car itself; the charging kWh
         are estimated from when the car reports it's charging, because the granny cable isn't metered
-        separately. This first stretch includes a road trip to the Netherlands, so
+        separately. Octopus often charges the car outside the overnight window but still bills it at
+        the cheap rate, so we use the house's import cost to work out how much was really at the day
+        rate. The total includes a road trip to the Netherlands in October, so
         {' '}{Math.round((m.kwh.away / (m.kwh.away + homeKwh)) * 100)}% of the charging was on public
-        chargers. Day to day, nearly all of it is at home overnight, and the cost per mile falls a
-        long way as the home-charged weeks add up. The fuel side uses the economy we actually got
-        from the two cars ({qashqai.mpg_real} and {c4.mpg_real} mpg) and the government's weekly UK
+        chargers. Since then it has nearly all been at home, and the cost per mile is coming down. The fuel side uses our estimate of what the two cars
+        really did fully loaded ({qashqai.mpg_real} and {c4.mpg_real} mpg) and the government's weekly UK
         average pump prices, including for the miles driven abroad
         (latest: week of {day(m.pump_week)}, {m.pump_petrol.toFixed(0)}p petrol, {m.pump_diesel.toFixed(0)}p diesel).
       </p>
@@ -165,10 +176,10 @@ const bars = [
 
   <div class="section-head"><h2>What a mile costs</h2></div>
   <p class="lede">
-    The Qashqai's 1.6 petrol managed about {qashqai.mpg_real} mpg in real use, which at
+    The Qashqai's 1.6 petrol managed about {qashqai.mpg_real} mpg with five of us and luggage aboard, which at
     {' '}{(qashqai.price_per_litre * 100).toFixed(0)}p a litre is
     {' '}<strong>{qashqai.pence_per_mile}p a mile</strong>. The C4 diesel did much better at
-    {' '}{c4.mpg_real} mpg, but diesel is the dearer fuel now at
+    {' '}{c4.mpg_real} mpg, but diesel was the dearer fuel at
     {' '}{(c4.price_per_litre * 100).toFixed(0)}p, so it still cost
     {' '}<strong>{c4.pence_per_mile}p</strong>. The Enyaq, charged overnight, costs
     {' '}<strong>{cpm.iog_night}p</strong>.
@@ -188,7 +199,7 @@ const bars = [
     </div>
     <p class="caption">
       Pence per mile. Even charged in the middle of a weekday at the full day rate, the Enyaq is
-      cheaper to run than the diesel was, and half the cost of the petrol.
+      cheaper to run than the diesel was, and less than half the cost of the petrol.
     </p>
   </div>
 
@@ -236,9 +247,13 @@ const bars = [
 
   <div class="section-head"><h2>What if fuel prices change?</h2></div>
   <p class="lede">
-    Our electricity price is fixed for twelve months, but pump prices aren't. Diesel is already
-    about {(c4.price_per_litre * 100).toFixed(0)}p and edging towards £2. The old fuel bill goes up
-    with it and the charging bill stays where it is.
+    Our electricity price is fixed until September 2027, but pump prices move every week. The
+    figures above use September's {(qashqai.price_per_litre * 100).toFixed(0)}p petrol and
+    {' '}{(c4.price_per_litre * 100).toFixed(0)}p diesel. Diesel has been as high as
+    {' '}{dieselPeak[2].toFixed(0)}p since, in {monthOf(dieselPeak[0])}. In the week of
+    {' '}{day(latestPump[0])} the averages were {latestPump[1].toFixed(0)}p and
+    {' '}{latestPump[2].toFixed(0)}p, which would put the old fuel bill at
+    {' '}<strong>{gbp(fuelNow)}</strong> a year.
   </p>
 
   <div class="table-scroll">
@@ -267,8 +282,7 @@ const bars = [
   <p class="lede">
     Against {gbp(a.ev_on_iog_night)} of electricity, every cell in that table is a saving of
     between {gbp(fs.rows[1].cost[0] - a.ev_on_iog_night)} and
-    {' '}{gbp(fs.rows[0].cost[2] - a.ev_on_iog_night)} a year. The electric car is cheaper at
-    today's fuel prices, and the gap only widens if they rise.
+    {' '}{gbp(fs.rows[0].cost[2] - a.ev_on_iog_night)} a year.
   </p>
 
   <div class="section-head"><h2>Why we don't charge it from the solar</h2></div>
@@ -280,27 +294,25 @@ const bars = [
 
   <div class="note quiet">
     <p><strong>Now that export pays, we do the opposite.</strong> Exported solar earns 12p and the
-    overnight rate is 8p, so it's cheaper to export the solar and charge the car overnight, and
-    we keep the difference on every kWh the car takes. Not charging the car from your own
-    panels feels odd, so we've written it down here before we get into the habit.
-    See <a href="/tariff/">the tariff</a>.</p>
+    overnight rate is under 8p, so we export the solar, charge the car overnight and keep the
+    difference on every kWh. See <a href="/tariff/#export">why we're on flat 12p export</a>.</p>
   </div>
 
   <div class="section-head"><h2>Winter will be tighter</h2></div>
   <p class="lede">
     The car adds about {use.kwh_from_meter.toLocaleString('en-GB')} kWh a year to a house that
-    generates about 9,900. In summer that makes little difference. From December the
-    {' '}<a href="/heat-pump/">heat pump</a> will be using the same six-hour cheap window, so the
-    battery, the car and the heating will all be competing for the same hours. That's mainly a
-    scheduling problem for Predbat to handle, and we'll publish how it gets on.
+    generates about 9,900. In summer that makes little difference. Once the
+    {' '}<a href="/heat-pump/">heat pump</a> is in, the battery, the car and the heating will all
+    want the same seven cheap hours. Predbat will have to schedule them, and we'll publish how it
+    gets on.
   </p>
 
   <div class="card referral" style="margin-top:1.4rem">
-    <h2 style="margin:0"><img src="/octopus-mark.png" alt="" class="octopus-logo-inline" /> Octopus · we both get £50</h2>
+    <h2 style="margin:0"><img src="/octopus-mark.png" width="180" height="180" alt="" class="octopus-logo-inline" /> Octopus · we both get £50</h2>
     <p>Charging an EV at home? Most of the saving above comes from the overnight rate. The site has no sponsors, and you
     get the same referral payment we do.</p>
     <div class="cta">
-      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
       <p class="fine mono">share.octopus.energy/lush-spark-49</p>
     </div>
   </div>

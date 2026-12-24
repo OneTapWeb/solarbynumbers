@@ -2,6 +2,7 @@
 title: "Our first Axle event, and getting Predbat to see the next one coming"
 date: 2026-06-16
 summary: "The battery ran its first paid grid event tonight: 5.5 kW out for an hour, £4.27 at £1/kWh. We also found that once a VPP event starts you can't touch the battery, so we changed Predbat to prepare for events in advance."
+description: "Our first Axle VPP event paid £4.27 for an hour of battery export. What happened, and how we set Predbat to prepare for the next one."
 tags: [axle, vpp, revenue, home-assistant, predbat]
 ---
 
@@ -12,8 +13,7 @@ to the grid. That was our first paid grid event.
 ## What happened
 
 The dispatch ran the full hour, 7–8pm. The battery discharged at a steady **5.5 kW**, exported
-**4.27 kWh** and went from 99% down to about 66%. At Axle's £1/kWh that's **£4.27** for an hour
-of the grid borrowing what the panels had put in earlier in the day.
+**4.27 kWh** and went from 99% down to about 66%. At Axle's £1/kWh that's **£4.27** for the hour.
 
 **Update: Axle has now settled it at £4.27.** Their figure turned up in our account a couple of
 days later and matched what our own inverter logged (we integrated the grid-export trace
@@ -52,14 +52,13 @@ could run nearer 8 kW, which would be roughly 50% more per event.
 
 ## You can't prepare during an event
 
-This we hadn't expected. As soon as you go into VPP mode (the 18:32 email), the inverter hands
+We hadn't expected this. As soon as you go into VPP mode (the 18:32 email), the inverter hands
 control to Axle's cloud and you lose your own control. We saw it in Home Assistant: the setting
 our software uses to charge or discharge the battery went to "unavailable" at exactly 18:32 and
 stayed that way.
 
-That matters. If the battery hadn't been full when the event started, there would have been
-nothing we could do about it. You can't top it up at the last minute, because by the time you
-know you're in VPP mode the controls are already gone.
+If the battery hadn't been full when the event started, we couldn't have topped it up, because by
+the time you know you're in VPP mode the controls are already gone.
 
 ## What we changed
 
@@ -71,7 +70,7 @@ notification and moves our optimiser out of the way so it doesn't fight Axle's d
 everything back when the event ends. A late-night failsafe makes sure the battery is always
 released in time for cheap overnight charging. Tonight we did all of that by hand.
 
-**2. Predbat now sees events before they start.** This is the more important change. We connected
+**2. Predbat now sees events before they start.** We connected
 Predbat to Axle's event schedule, so it knows about a dispatch in advance and values those slots at
 £1/kWh. With a number that high, the optimiser will make sure the battery is charged before the
 event begins, while we still have control, rather than relying on it happening to be full.

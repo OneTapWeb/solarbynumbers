@@ -14,20 +14,26 @@ interface Props {
   title: string;
   description?: string;
   ogType?: string;
-  jsonLd?: object;
+  jsonLd?: Record<string, unknown>;
+  published?: string;
+  noindex?: boolean;
 }
 const {
   title,
-  description = 'A UK solar and battery install, documented in numbers. 10.45 kWp of Aiko panels, a Sigenergy inverter, Intelligent Octopus Go, and Home Assistant with Predbat. Real daily performance data, published automatically.',
+  description = 'What a £11,999 UK solar and battery system really saves. Daily figures from 10.45 kWp of Aiko panels, a Sigenergy battery, Predbat and Octopus.',
   ogType = 'website',
   jsonLd,
+  published,
+  noindex = false,
 } = Astro.props;
+
+// Search results cut titles at roughly 65 characters, so long ones drop the site name.
+const SUFFIX = ' · Solar by Numbers';
+const fullTitle = title.length + SUFFIX.length <= 65 ? title + SUFFIX : title;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const siteUrl = Astro.site?.href ?? 'https://solarbynumbers.co.uk/';
-const siteJsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
+const siteGraph = [
     {
       '@type': 'WebSite',
       '@id': `${siteUrl}#website`,
@@ -53,8 +59,7 @@ const siteJsonLd = {
       description:
         'An independent, non-sponsored record of one UK household\'s 10.45 kWp solar and 15 kWh battery install, with real daily performance data published automatically from Home Assistant.',
     },
-  ],
-};
+];
 
 const nav = [
   ['/', 'home'],
@@ -70,6 +75,24 @@ const nav = [
 ];
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const crumbs = [{ name: 'Home', item: siteUrl }];
+if (path.startsWith('/journey/') && path.replace(/\/$/, '') !== '/journey') {
+  crumbs.push({ name: 'Install diary', item: new URL('/journey/', siteUrl).href });
+}
+crumbs.push({ name: title, item: canonical });
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })),
+};
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    ...siteGraph,
+    ...(path === '/' || noindex ? [] : [breadcrumb]),
+    ...(jsonLd ? [jsonLd] : []),
+  ],
+};
 ---
 
 <!doctype html>
@@ -78,24 +101,26 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} · Solar by Numbers</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="alternate" type="application/rss+xml" title="Solar by Numbers journey" href="/rss.xml" />
     <meta property="og:site_name" content="Solar by Numbers" />
-    <meta property="og:title" content={`${title} · Solar by Numbers`} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL('/og-image.png', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Solar by Numbers: real daily data from a UK solar and battery system" />
     <meta property="og:locale" content="en_GB" />
+    {published && <meta property="article:published_time" content={published} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${title} · Solar by Numbers`} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL('/og-image.png', Astro.site).href} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? siteJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -143,8 +168,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
           <p>The two referral links are the only income this site gets, and you get the same
           amount we do.</p>
           <p style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem">
-            <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" alt="Octopus Energy" class="octopus-mark" /> £50</a>
-            <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" alt="Axle" class="axle-mark" /> £25</a>
+            <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> £50</a>
+            <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> £25</a>
           </p>
         </div>
       </div>

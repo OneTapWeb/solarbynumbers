@@ -22,18 +22,20 @@ const shade = (v: number) => {
   return '#e8eefc';
 };
 const ink = (v: number) => ((v - lo) / (hi - lo) > 0.72 ? 'var(--ink-900)' : 'inherit');
+// share of the old gas bill that comes back as heat pump electricity
+const eaten = Math.round(((a.with_hp_total - a.with_gas_electricity) / gasBillMarket) * 100);
 const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
 ---
 
 <Base
-  title="The heat pump"
-  description="A 19-year-old gas boiler replaced by an Octopus Cosy 9 air source heat pump in December 2026. What it saves once the extra electricity is counted, using the market gas price instead of our fix, which ends soon."
+  title="Octopus Cosy 9 heat pump: cost, savings, payback"
+  description="Our Octopus Cosy 9 costs £4,375 after the grant. What it should save over a gas boiler once the extra electricity is counted, and how long payback takes."
 >
   <div class="page-head">
-    <h1>The heat pump</h1>
+    <h1>Octopus Cosy 9 heat pump: cost and payback</h1>
     <p class="lede">
       The gas boiler is 19 years old, heat-only, and sits in a garage we're converting into an
-      office, so it has had a good innings. In <strong>December 2026</strong> an
+      office. On <strong>1 February 2027</strong> (put back from December) an
       <strong>Octopus Cosy 9</strong> replaces it, the gas meter comes out, and the house goes
       fully electric. These are the sums we did beforehand, including the extra electricity the
       heat pump uses, which a lot of savings estimates leave out.
@@ -44,7 +46,7 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
     <p><strong>Everything on this page is modelled, not measured.</strong> The install hasn't
     happened yet. Heat demand comes from our own historic gas meter readings, and the efficiency
     figure is the manufacturer's at the quoted flow temperature. Unlike the
-    <a href="/stats/">stats</a>, none of it has been measured. After the first winter we'll replace
+    <a href="/stats/">stats</a>, none of it has been measured. After its first full winter we'll replace
     it with real numbers, and you'll be able to see how far out we were.</p>
   </div>
 
@@ -62,7 +64,7 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
     <div>
       <p class="kicker">Gas bill removed</p>
       <span class="figure md">{gbp(gasBillMarket)}</span>
-      <p class="note-line">at today's {g.market_p}p gas</p>
+      <p class="note-line">at {g.market_p}p gas, the September 2026 price</p>
     </div>
     <div>
       <p class="kicker">Actual saving</p>
@@ -73,11 +75,11 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
 
   <div class="section-head"><h2>Which gas price?</h2></div>
   <p class="lede">
-    The gas price makes more difference than anything else, so we'll start there. We're fixed at
+    The gas price makes more difference than anything else. We're fixed at
     {' '}<strong>{g.fixed_p}p/kWh</strong> until <strong>March 2027</strong>, and the market average
-    is already <strong>{g.market_p}p</strong>. A cheap fix that ends in a few months would make the
-    boiler look better than it is, so the main figures on this page all use the market price. The
-    fixed-price figures are shown alongside for reference.
+    was already <strong>{g.market_p}p</strong> when we did these sums in September. The fix ends
+    soon after the heat pump goes in, so the main figures on this page all use the market price,
+    with the fixed-price ones alongside for reference.
   </p>
 
   <div class="cols-2">
@@ -102,15 +104,15 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
     Getting rid of a {gbp(gasBillMarket)} gas bill doesn't save {gbp(gasBillMarket)}. The heat pump
     makes the same heat from electricity, which is
     {' '}<strong>{demand.hp_electricity_kwh.toLocaleString('en-GB')} kWh</strong> of new demand,
-    most of it in the four coldest months. Once that's paid for, well over half the gas saving has
-    gone.
+    most of it in the four coldest months. Paying for that uses up about {eaten}% of what we'd save
+    on gas.
   </p>
 
   <div class="cols-2">
     <div class="card">
       <p class="kicker">Keep the gas boiler</p>
       <div class="ledger" style="margin-top:0.6rem">
-        <div class="row"><span class="k">Electricity</span><span class="v">{gbp(a.with_gas_electricity)}</span></div>
+        <div class="row"><span class="k">Electricity, after export income</span><span class="v">{gbp(a.with_gas_electricity)}</span></div>
         <div class="row"><span class="k">Gas · {demand.gas_now_kwh.toLocaleString('en-GB')} kWh at {g.market_p}p</span><span class="v">{gbp(a.with_gas_gas_market)}</span></div>
         <div class="row"><span class="k">Gas standing charge</span><span class="v">{gbp(a.with_gas_standing)}</span></div>
         <div class="row"><span class="k"><strong>Total</strong></span><span class="v"><strong>{gbp(a.with_gas_total_market)}</strong></span></div>
@@ -119,7 +121,7 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
     <div class="card">
       <p class="kicker">Heat pump, no gas at all</p>
       <div class="ledger" style="margin-top:0.6rem">
-        <div class="row"><span class="k">Electricity</span><span class="v">{gbp(a.with_hp_total)}</span></div>
+        <div class="row"><span class="k">Electricity, after export income</span><span class="v">{gbp(a.with_hp_total)}</span></div>
         <div class="row"><span class="k">Gas</span><span class="v">£0</span></div>
         <div class="row"><span class="k">Gas standing charge</span><span class="v">£0</span></div>
         <div class="row"><span class="k"><strong>Total</strong></span><span class="v"><strong>{gbp(a.with_hp_total)}</strong></span></div>
@@ -128,15 +130,13 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
   </div>
 
   <p class="lede" style="margin-top:1.2rem">
-    That leaves <strong>{gbp(a.saving_at_market_gas)} a year</strong>, which is still a saving but
-    a lot less than the brochure figure. If someone quotes you a heat pump saving close to your
+    That leaves a saving of <strong>{gbp(a.saving_at_market_gas)} a year</strong>. If someone quotes you a heat pump saving close to your
     whole gas bill, they've probably left out the electricity.
   </p>
 
   <div class="section-head"><h2>Payback</h2></div>
   <p class="lede">
-    This depends on what you compare it with, and published payback figures tend to use whichever
-    comparison looks best. All three below use the market gas price.
+    This depends on what you compare it with. All three figures below use the market gas price.
   </p>
 
   <table class="spec">
@@ -172,10 +172,9 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
 
   <div class="section-head"><h2>If gas prices change</h2></div>
   <p class="lede">
-    Keeping the boiler means betting that gas stays cheap, and recently it hasn't. This table runs
-    the same sum across a range of gas prices and real-world efficiencies. Our fix is the top row
-    and today's market price is the second. The rows below show what happens if prices rise the way
-    they have in the last few years.
+    This table runs the same sum across a range of gas prices and real-world efficiencies. Our fix
+    is the top row and the September 2026 market price is the second. The rows below that show what
+    happens if gas goes up.
   </p>
 
   <div class="table-scroll">
@@ -206,9 +205,8 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
 
   <p class="lede">
     At 9p gas, which is quite possible over the twenty-year life of a heat pump, the saving is
-    {' '}{gbp(s.rows[3].saving[1])} a year and the raw payback drops below five years. Each rise
-    in wholesale gas prices makes the boiler look worse, and ours is near the end of its life
-    anyway.
+    {' '}{gbp(s.rows[3].saving[1])} a year and the raw payback drops to about
+    {' '}{(cost.paid_gbp / s.rows[3].saving[1]).toFixed(1)} years.
   </p>
 
   <div class="section-head"><h2>Turning the flow temperature down</h2></div>
@@ -219,7 +217,7 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
     above, going from SCOP 3.0 to 3.6 is worth about
     {' '}{gbp(marketRow.saving[2] - marketRow.saving[0])} a year, and more if gas goes up. It only
     takes an afternoon of adjusting and accepting longer run times. We'll do it in spring rather
-    than at commissioning in December, because a cold house in December is a bad way to find out
+    than at commissioning in February, because a cold house in February is a bad way to find out
     we've turned it down too far.
   </p>
 
@@ -235,10 +233,9 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
   <div class="note quiet">
     <p><strong>The same house with no solar and no battery</strong>, running this heat pump and the
     car on the same tariff, would pay about <strong>{gbp(a.no_solar_no_battery)}</strong> a year
-    for electricity, because none of it could be moved into the cheap window. Without the panels,
-    battery and tariff, the heat pump would only just pay its way. See
-    {' '}<a href="/tariff/">the tariff</a> for why that window matters so much, and
-    {' '}<a href="/ev/">the car</a> for the other half of the electrification bill.</p>
+    for electricity, because the heating couldn't be moved into the cheap window. See
+    {' '}<a href="/tariff/">how the tariff works</a> and
+    {' '}<a href="/ev/">what the car costs to run</a>.</p>
   </div>
 
   <div class="section-head"><h2>The kit</h2></div>
@@ -254,21 +251,20 @@ const marketRow = s.rows.find((r: any) => r.gas_p === g.market_p);
   </table>
 
   <div class="card referral" style="margin-top:1.4rem">
-    <h2 style="margin:0"><img src="/octopus-mark.png" alt="" class="octopus-logo-inline" /> Octopus · we both get £50</h2>
+    <h2 style="margin:0"><img src="/octopus-mark.png" width="180" height="180" alt="" class="octopus-logo-inline" /> Octopus · we both get £50</h2>
     <p>Thinking of switching? The site has no sponsors. The referral links are the only money it makes, and you get the
     same amount we do. You don't need solar or a heat pump; it works for any tariff.</p>
     <div class="cta">
-      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+      <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
       <p class="fine mono">share.octopus.energy/lush-spark-49</p>
     </div>
   </div>
 
-  <div class="section-head"><h2>What we'll know in March</h2></div>
+  <div class="section-head"><h2>When we'll have real numbers</h2></div>
   <p class="lede">
-    The most important figures on this page are estimates. Heat demand is worked out from gas
-    readings instead of being measured at the radiators. SCOP is the manufacturer's figure, not a
-    reading from our house in a cold spell. The gas price will keep changing, and our fix shields us
-    from that until March 2027. A real January will give us the first two, and the market will
-    decide the third. We'll publish the updated figures either way.
+    Heat demand here is worked out from gas readings, and SCOP is the manufacturer's figure.
+    Going in on 1 February, it will only catch the end of this winter, so the first full heating
+    season will be 2027/28. We'll publish early readings in spring, then redo these sums with a full
+    winter's data, whichever way they go.
   </p>
 </Base>

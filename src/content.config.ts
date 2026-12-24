@@ -7,6 +7,7 @@ const journey = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    description: z.string().optional(), // meta description, when the summary is too long for one
     tags: z.array(z.string()).default([]),
   }),
 });

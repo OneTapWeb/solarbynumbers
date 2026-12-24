@@ -34,7 +34,7 @@ const PROPOSAL = {
   payback_years: 5.4,
   unearnable: [
     { label: 'solar export at 12p', gbp: 465, why: 'unpaid until export went live on 22 Sep 2026', until: EXPORT_PAID_FROM },
-    { label: 'Octopus Saving Sessions', gbp: 120, why: 'only run November to March' },
+    { label: 'Octopus Saving Sessions', gbp: 120, why: 'only run November to March', until: '2026-11-01' },
   ],
 };
 
@@ -275,6 +275,22 @@ async function carTracker(days) {
     return r;
   };
 
+  // The car block splits home charging by clock time, but Octopus bills its smart-charging
+  // slots at the off-peak rate whenever they fall. The house's import cost shows how many
+  // kWh were really bought at the day rate, and the car can't have used more than that.
+  // (Import cost is net of Axle income on event days, so add that back first.)
+  const splitHome = (d, r) => {
+    const off = d.car.home_offpeak_kwh ?? 0;
+    const peak = d.car.home_peak_kwh ?? 0;
+    const cost = d.cost_gbp?.import_cost;
+    const imported = d.energy_kwh?.grid_import;
+    if (!peak || cost == null || imported == null || r.standing_p == null) return { off, peak };
+    const grossP = (cost + (d.axle?.earnings_gbp ?? 0)) * 100;
+    const houseDayRate = (grossP - r.standing_p - imported * r.offpeak_p) / (r.peak_p - r.offpeak_p);
+    const billed = Math.min(peak, Math.max(0, houseDayRate));
+    return { off: off + peak - billed, peak: billed };
+  };
+
   const base = withCar[0];
   let prev = base;
   const acc = { miles: 0, kwh_offpeak: 0, kwh_peak: 0, kwh_away: 0, ev_p: 0, fuel_p: 0, ev_charge_p: 0 };
@@ -283,10 +299,11 @@ async function carTracker(days) {
     const c = d.car;
     const miles = Math.max(0, (c.odometer_km - prev.car.odometer_km) / KM_PER_MILE);
     const r = tariff(d.date);
-    const charge_p = (c.home_offpeak_kwh ?? 0) * r.offpeak_p + (c.home_peak_kwh ?? 0) * r.peak_p + (c.away_kwh ?? 0) * t.away_p_per_kwh;
+    const home = splitHome(d, r);
+    const charge_p = home.off * r.offpeak_p + home.peak * r.peak_p + (c.away_kwh ?? 0) * t.away_p_per_kwh;
     acc.miles += miles;
-    acc.kwh_offpeak += c.home_offpeak_kwh ?? 0;
-    acc.kwh_peak += c.home_peak_kwh ?? 0;
+    acc.kwh_offpeak += home.off;
+    acc.kwh_peak += home.peak;
     acc.kwh_away += c.away_kwh ?? 0;
     acc.ev_charge_p += charge_p;
     acc.fuel_p += miles * fuelPencePerMile(d.date);

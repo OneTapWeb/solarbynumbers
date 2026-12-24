@@ -18,18 +18,22 @@ const fmtDate = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.data.title,
   description: post.data.summary,
   datePublished: post.data.date.toISOString().slice(0, 10),
   url: new URL(`/journey/${post.id}/`, Astro.site).href,
   isPartOf: { '@type': 'Blog', name: 'Solar by Numbers journey', url: new URL('/journey/', Astro.site).href },
-  author: { '@type': 'Person', name: 'Solar by Numbers' },
+  mainEntityOfPage: new URL(`/journey/${post.id}/`, Astro.site).href,
+  image: new URL('/og-image.png', Astro.site).href,
+  inLanguage: 'en-GB',
+  keywords: post.data.tags,
+  author: { '@id': new URL('/#publisher', Astro.site).href },
+  publisher: { '@id': new URL('/#publisher', Astro.site).href },
 };
 ---
 
-<Base title={post.data.title} description={post.data.summary} ogType="article" jsonLd={jsonLd}>
+<Base title={post.data.title} description={post.data.description ?? post.data.summary} ogType="article" published={jsonLd.datePublished} jsonLd={jsonLd}>
   <article class="post">
     <h1>{post.data.title}</h1>
     <p class="muted mono" style="margin-top:0.6rem"><time datetime={post.data.date.toISOString().slice(0, 10)}>{fmtDate(post.data.date)}</time></p>

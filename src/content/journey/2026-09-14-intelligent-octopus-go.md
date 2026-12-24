@@ -1,7 +1,8 @@
 ---
 title: "Leaving the fix five months early for Intelligent Octopus Go"
 date: 2026-09-14
-summary: "A flat 24.5p is fine for a house that just uses electricity. Ours has a battery, a car and a heat pump arriving in December, so we paid the exit fee and moved to Intelligent Octopus Go: 8p overnight, 34.7p by day. Our cheap window also isn't the one on the advert."
+summary: "A flat 24.5p is fine for a house that just uses electricity. Ours has a battery, a car and a heat pump on the way, so we paid the exit fee and moved to Intelligent Octopus Go: 8p overnight, 34.7p by day. Our cheap window also isn't the one on the advert."
+description: "Why we paid the exit fee to leave a 24.5p fix for Intelligent Octopus Go, with modelled annual costs against Agile, Go and Cosy."
 tags: [tariff, octopus, ev, heat-pump]
 ---
 
@@ -12,12 +13,11 @@ for twelve months to September 2027.
 
 ## Why we didn't wait for March
 
-On a flat rate a battery can only do half its job. Every stored kilowatt-hour is worth exactly
-what it cost, so there's nothing to arbitrage. The [battery](/system/) still moves solar from the
-day into the evening, which is useful, but it can't buy cheap and use it later when power is
-expensive.
+On a flat rate every stored kilowatt-hour is worth what it cost to buy. The [battery](/system/)
+still moves solar from the day into the evening, but there's no cheap power to fill it with and no
+expensive power to avoid.
 
-That was about to get much worse. The [Škoda Enyaq](/ev/) arrived in July and has been charging
+The new loads made that worse. The [Škoda Enyaq](/ev/) arrived in July and has been charging
 off a granny lead at the full day rate, and the [heat pump](/heat-pump/) arrives in December. Both
 are big new loads that want the same cheap hours, and waiting for March would have put a whole
 heating season on the wrong tariff to save a £50 exit fee.
@@ -49,8 +49,7 @@ our own code. The battery's charging logic stopped looking ahead as soon as it f
 equally cheap half hour, so inside a flat overnight window it never filled up. Agile's uneven
 prices hid the bug and a flat window showed it up. Fixing it reversed the result.
 
-We would have switched to the wrong tariff because of our own arithmetic. If you're modelling this
-yourself, check that your simulated battery is actually reaching 100% overnight before you trust
+If you're modelling this yourself, check that your simulated battery is actually reaching 100% overnight before you trust
 the answer.
 
 ## Our cheap window isn't the advertised one
@@ -59,11 +58,12 @@ Intelligent Octopus Go is sold as **23:30–05:30**, six hours. Ours is differen
 half-hourly rates off our own meter, the 8p period runs from **01:30 to 08:30**. That's seven
 hours, starting two hours later than advertised and finishing three hours later.
 
-We're happy with an extra hour, and the timing suits us, since 08:30 is after the morning peak and
-the house can run on cheap power well into the morning. But the tariff you get is whatever your
-meter is actually running, so check yours before building automations around it. [Predbat](/stack/)
+We're happy with an extra hour, and an 08:30 finish means breakfast is on cheap power too. Check
+your own meter's window before building automations around it. [Predbat](/stack/)
 is now scheduling the car, the battery and, from December, the heat pump against that window.
 
 One other consequence: at 8p, **imported electricity is now cheaper than our own solar is worth**.
 That changes what we should do with surplus solar, which became a practical question when [export
 went live eight days later](/journey/2026-09-22-export-finally-pays/).
+
+**Update, 24 December 2026.** The heat pump has been delayed and is now due on 1 February 2027.

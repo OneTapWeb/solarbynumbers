@@ -1,18 +1,19 @@
 {
-  "_comment": "What this house actually runs, read from the Octopus API via Home Assistant, plus the modelled comparison behind the tariff switch. Rates are inclusive of VAT at the rate applying on as_of. Electricity VAT drops from 5% to 0% on 2026-10-01; the comparison table below is already stated at 0%.",
-  "as_of": "2026-09-22",
+  "_comment": "What this house actually runs, read from the Octopus API via Home Assistant, plus the modelled comparison behind the tariff switch. Rates are inclusive of VAT at the rate applying on as_of. Electricity VAT dropped from 5% to 0% on 2026-10-01 (current.electricity is after the drop, previous_electricity before it); the comparison table below is already stated at 0%.",
+  "as_of": "2026-10-01",
   "current": {
     "electricity": {
       "product": "Intelligent Octopus Go",
       "tariff_code": "E-1R-IOG-SMB-FIX-12M-26-09-02-H",
-      "day_p": 34.7205,
-      "night_p": 8,
-      "night_window": "01:30–08:30",
+      "day_p": 33.07,
+      "night_p": 7.62,
+      "night_window": "00:30–07:30 GMT, 01:30–08:30 BST",
       "night_hours": 7,
-      "standing_p": 49.4071,
+      "standing_p": 47.05,
+      "with_vat": { "day_p": 34.7205, "night_p": 8, "standing_p": 49.4071 },
       "started": "2026-09-14",
       "ends": "2027-09-14",
-      "note": "Seven hours at 8p as the meter reads it, plus smart dispatch slots outside the window. Octopus quote the window as 23:30–05:30; ours lands later, which suits the car and the heat pump equally well."
+      "note": "Seven hours at the night rate as the meter reads it, plus smart dispatch slots outside the window. Octopus quote the window as 23:30–05:30; ours lands later, which suits the car and the heat pump equally well."
     },
     "previous_electricity": {
       "product": "Octopus 12M Fixed",
@@ -29,7 +30,7 @@
       "tariff_code": "G-1R-OE-FIX-12M-26-03-03-V2-H",
       "unit_p": 6.2382,
       "standing_p": 33.1889,
-      "note": "Goes away entirely with the heat pump in December 2026."
+      "note": "Goes away entirely once the heat pump is in, due 1 February 2027."
     },
     "export": {
       "product": "Outgoing Octopus",

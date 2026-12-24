@@ -2,6 +2,7 @@
 title: "Export starts paying, 110 days in"
 date: 2026-09-22
 summary: "Between commissioning and today we sent 2,487 kWh to the grid for nothing (£298.50 at 12p) because there was no export MPAN to pay it into. Outgoing Octopus went live this morning at a flat 12p. The paperwork took months, and then Home Assistant and Predbat both needed a nudge before they saw it."
+description: "We exported 2,487 kWh unpaid while waiting for an export MPAN. How to get solar export paid, and how to make Predbat notice it."
 tags: [export, tariff, octopus, home-assistant, predbat]
 ---
 
@@ -10,8 +11,7 @@ paying today, 22 September. For the 110 days in between (4 June to 21 September)
 battery couldn't hold went to the grid unpaid. That came to **2,487 kWh**, which would have earned
 **£298.50** at 12p.
 
-That's the most expensive thing about this install so far, and none of it was down to the
-hardware. The [stats page](/stats/) has shown £0 export revenue for every one of those days, since
+Nothing else about this install has cost us as much so far. The [stats page](/stats/) has shown £0 export revenue for every one of those days, since
 that's what we got, and it will carry on showing £0 for them.
 
 ## What has to happen, in order
@@ -23,8 +23,7 @@ that's what we got, and it will carry on showing £0 for them.
 4. **Go-live.** Eight days later, this morning. The agreement shows
    `E-1R-OUTGOING-VAR-24-10-26-H`: Outgoing Octopus, flat **12p/kWh**, from today with no end date.
 
-Nobody chases this for you, and the meter is exporting the whole time. Our advice is to chase the
-paperwork from day one, before you spend time on optimisation. We spent the summer tuning a system
+Nobody chases this for you, so do it yourself from day one. We spent the summer tuning a system
 that was giving its surplus away.
 
 ## Choosing the right export tariff

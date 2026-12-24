@@ -41,7 +41,8 @@ const earnablePace = prop.to_date_earnable_gbp > 0
   : null;
 // marker position for where the proposal said we'd be, on the same £0–£11,999 scale
 const markerPct = (prop.to_date_gbp / m.system_cost_gbp) * 100;
-const dayNo = t.days;
+// Calendar days since commissioning. t.days only counts days with an upload.
+const dayNo = Math.round((Date.parse(m.last_date) - Date.parse(m.first_date)) / 864e5) + 1;
 // More out than in: the battery was exporting too (an Axle event, or a full battery at dusk).
 const exportBeyondSolar = e.grid_export != null && e.pv_generation != null && e.grid_export > e.pv_generation;
 
@@ -54,9 +55,10 @@ const axleFromEvents = axleEarnings - axleTopups;
 <Base title="Real UK solar & battery data, published daily">
   <section>
     <div class="page-head" style="margin-bottom:1.4rem">
-      <h1>What one Hampshire roof has actually saved</h1>
+      <h1>What our UK solar and battery system has actually saved</h1>
       <p class="lede">
-        22 panels and a 15 kWh battery, measured every night against the installer's proposal.
+        22 panels and a 15 kWh battery on a house in Hampshire, checked every night against the
+        installer's proposal.
         On day {dayNo}, it's on course to pay back in <strong>{prop.payback_years_at_rate} years</strong>,
         not the {prop.payback_years} quoted.
       </p>
@@ -99,7 +101,7 @@ const axleFromEvents = axleEarnings - axleTopups;
             <div>
               <p class="kicker">Like for like</p>
               <span class="figure md">{earnablePace}%</span>
-              <p class="note-line">of the pace, counting only income open to us now</p>
+              <p class="note-line">of the pace, counting only income open to us at the time</p>
             </div>
             <div>
               <p class="kicker">At this rate</p>
@@ -162,7 +164,7 @@ const axleFromEvents = axleEarnings - axleTopups;
     <p><strong>This section is modelled.</strong> Everything else on this page is measured from
     the inverter. These figures describe the finished house: heat pump installed, gas gone,
     on an 8p overnight tariff and paid for export. The tariff and export are live now; the heat
-    pump goes in this December. We'll swap in measured numbers once it's been running a while.</p>
+    pump goes in on 1 February 2027. We'll swap in measured numbers once it's been running a while.</p>
   </div>
 
   <div class="sv-rows">
@@ -206,11 +208,11 @@ const axleFromEvents = axleEarnings - axleTopups;
   </div>
 
   <section style="margin-top:3rem">
-    <h2>One roof, every number published</h2>
+    <h2>Why we publish this</h2>
     <p class="lede">
-      An ordinary UK house that spent £12k on solar and a battery. We wanted to know whether the
-      installer's payback estimate was right, so the real figures go up every night, including the
-      cloudy days. It's all run with <a href="/stack/">Home Assistant and Predbat</a>, and the
+      We spent £12k on solar and a battery and wanted to know whether the installer's payback
+      estimate was right, so the real figures go up every night, cloudy days included. It's all
+      run with <a href="/stack/">Home Assistant and Predbat</a>, and the
       <a href="/configs/">config files</a> are public too, in case they save someone else the
       faff.
     </p>
@@ -240,7 +242,7 @@ const axleFromEvents = axleEarnings - axleTopups;
   <div class="section-head"><h2>The tariff and the VPP</h2></div>
   <div class="cols-2" >
     <div class="card dark referral">
-      <p class="kicker"><img src="/axle-logo-black.png" alt="Axle" class="axle-logo-inline" style="filter:brightness(0) invert(1); opacity:0.75" /> VPP earnings · grid events</p>
+      <p class="kicker"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-logo-inline" style="filter:brightness(0) invert(1); opacity:0.75" /> VPP earnings · grid events</p>
       <span class="figure lg">£{axleEarnings.toFixed(2)}</span>
       <p style="margin-top:0.6rem">
         £{axleFromEvents.toFixed(2)} paid for {axleEvents} grid-balancing {axleEvents === 1 ? 'event' : 'events'} at
@@ -249,7 +251,7 @@ const axleFromEvents = axleEarnings - axleTopups;
         <a href="/stats/#axle">doesn't always match our meter</a>.
       </p>
       <div class="cta">
-        <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" alt="Axle" class="axle-mark" /> £25 referral</a>
+        <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> £25 referral</a>
         <p class="fine">Got a battery? We both get £25.</p>
       </div>
     </div>
@@ -267,7 +269,7 @@ const axleFromEvents = axleEarnings - axleTopups;
         grid unpaid.
       </p>
       <div class="cta">
-        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" alt="Octopus Energy" class="octopus-mark" /> £50 referral</a>
+        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> £50 referral</a>
         <p class="fine">Switching? We both get £50.</p>
       </div>
     </div>

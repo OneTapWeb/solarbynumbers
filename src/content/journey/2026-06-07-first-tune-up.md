@@ -2,6 +2,7 @@
 title: "First tune-up: three small fixes from a config review"
 date: 2026-06-07
 summary: "Three days in, we checked the whole automation stack against what's actually running on the box. Predbat is still in monitor mode, but the review found an automation bug and two settings to change before it takes control."
+description: "Three fixes to a new Predbat and Sigenergy setup: automation mode: restart, a best_soc_keep buffer, and the discharge rate scaling."
 tags: [home-assistant, predbat, software, tuning]
 ---
 

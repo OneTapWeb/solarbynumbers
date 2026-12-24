@@ -2,6 +2,7 @@
 title: "Signed up to Axle: getting paid for grid events"
 date: 2026-06-10
 summary: "Same day as the inverter swap, we joined Axle's virtual power plant in events-only mode. It pays £1/kWh when the grid needs the battery, and because it settles through the smart meter it pays even though our export still isn't certified."
+description: "Joining Axle's virtual power plant with a Sigenergy battery: £1/kWh for grid events, no export MPAN needed, and how it fits with Predbat."
 tags: [axle, vpp, revenue, home-assistant, predbat]
 ---
 

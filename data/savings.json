@@ -1,5 +1,5 @@
 {
-  "_comment": "MODELLED steady-state projection, not measured data. Describes the house once the heat pump is installed (December 2026), the switch to Intelligent Octopus Go is done, and export is actually being paid. IOG went live 2026-09-15 and paid export 2026-09-22; the heat pump is still to come. The measured, real-money figures are in data/daily/*.json and on /stats/. Replace with measured figures after a full year in the finished configuration.",
+  "_comment": "MODELLED steady-state projection, not measured data. Describes the house once the heat pump is installed (due 1 February 2027), the switch to Intelligent Octopus Go is done, and export is actually being paid. IOG went live 2026-09-15 and paid export 2026-09-22; the heat pump is still to come. The measured, real-money figures are in data/daily/*.json and on /stats/. Replace with measured figures after a full year in the finished configuration.",
   "measured": false,
   "as_of": "2026-09-14",
   "assumes": [
@@ -13,22 +13,22 @@
     "_note": "same house, no solar, no battery, gas boiler, petrol Qashqai and diesel C4, on our current fixed tariff",
     "electricity": 1754,
     "gas": 1427,
-    "fuel": 1822,
-    "total": 5003
+    "fuel": 2081,
+    "total": 5262
   },
   "end_state_gbp": {
-    "electricity": 591,
+    "electricity": 584,
     "axle_vpp": -250,
     "gas": 0,
     "fuel": 0,
-    "total": 341
+    "total": 334
   },
-  "total_saving_gbp": 4662,
+  "total_saving_gbp": 4928,
   "marginal_gbp": [
     { "what": "Solar, battery and the VPP", "saving": 3117, "href": "/stats/", "note": "what we'd lose if the panels and battery came off but the car and heat pump stayed" },
-    { "what": "The electric car", "saving": 1573, "href": "/ev/", "note": "against the petrol Qashqai and diesel C4 it replaced, at September 2026 pump prices" },
+    { "what": "The electric car", "saving": 1839, "href": "/ev/", "note": "against the petrol Qashqai and diesel C4 it replaced, at September 2026 pump prices" },
     { "what": "The heat pump", "saving": 838, "href": "/heat-pump/", "note": "against the 19-year-old gas boiler, at the 7.39p market gas price" }
   ],
   "overlap_gbp": 865,
-  "overlap_note": "The three figures add up to £5,528, but the real total is £4,662. Each change is worth more when the others are in place, because every new load gives the battery and the cheap overnight window more to do. Each figure is fine on its own, but they can't be added together."
+  "overlap_note": "The three figures add up to £5,794, but the real total is £4,928. Each change is worth more when the others are in place, because every new load gives the battery and the cheap overnight window more to do. Each figure is fine on its own, but they can't be added together."
 }

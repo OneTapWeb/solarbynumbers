@@ -1,8 +1,8 @@
 {
-  "_comment": "MODELLED projection, not measured data. Unlike data/daily/*.json (real Home Assistant readings) every figure here is an estimate produced before the December 2026 install. Heat demand is derived from historic gas meter readings; SCOP is the manufacturer figure at the quoted flow temperature. Replace with measured figures after the first full heating season and mark measured:true.",
+  "_comment": "MODELLED projection, not measured data. Unlike data/daily/*.json (real Home Assistant readings) every figure here is an estimate produced before the install (due 1 February 2027, delayed from December 2026). Heat demand is derived from historic gas meter readings; SCOP is the manufacturer figure at the quoted flow temperature. Replace with measured figures after the first full heating season and mark measured:true.",
   "measured": false,
   "as_of": "2026-09-14",
-  "install_due": "2026-12",
+  "install_due": "2027-02-01",
   "hardware": {
     "model": "Octopus Cosy 9",
     "refrigerant": "R290",
@@ -71,7 +71,7 @@
       },
       {
         "gas_p": 7.39,
-        "label": "market today",
+        "label": "market, Sept 2026",
         "saving": [
           769,
           838,

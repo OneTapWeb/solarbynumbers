@@ -59,7 +59,6 @@ const gridLabel = `Bar chart of daily grid export above the line and import belo
 const selfConsumed = (t.pv_generation ?? 0) - (t.grid_export ?? 0);
 
 const datasetJsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'Dataset',
   name: 'Solar by Numbers: daily UK solar & battery performance data',
   description:
@@ -67,7 +66,8 @@ const datasetJsonLd = {
   url: 'https://solarbynumbers.co.uk/stats/',
   license: 'https://creativecommons.org/licenses/by/4.0/',
   isAccessibleForFree: true,
-  creator: { '@type': 'Organization', name: 'Solar by Numbers', url: 'https://solarbynumbers.co.uk/' },
+  creator: { '@id': 'https://solarbynumbers.co.uk/#publisher' },
+  dateModified: m.last_date,
   temporalCoverage: m.first_date && m.last_date ? `${m.first_date}/${m.last_date}` : undefined,
   spatialCoverage: { '@type': 'Place', name: 'Hampshire, United Kingdom' },
   variableMeasured: [
@@ -77,19 +77,20 @@ const datasetJsonLd = {
   ],
   measurementTechnique: 'Sigenergy inverter energy meters and Predbat daily cost tracking, exported via Home Assistant',
   distribution: [
-    { '@type': 'DataDownload', encodingFormat: 'application/rss+xml', contentUrl: 'https://solarbynumbers.co.uk/rss.xml' },
+    { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://solarbynumbers.co.uk/data/solar-daily.csv' },
   ],
 };
 ---
 
-<Base title="Live performance stats" description="Real daily solar generation, grid import and export, battery throughput and payback progress, published automatically every night from Home Assistant." jsonLd={datasetJsonLd}>
+<Base title="Live UK solar and battery performance data" description="Daily solar generation, grid import and export, savings and payback for a 10.45 kWp UK system with a 15 kWh battery. Updated nightly, with a free CSV." jsonLd={datasetJsonLd}>
   <div class="page-head">
-    <h1>The numbers</h1>
+    <h1>Live solar and battery stats</h1>
     <p class="lede">
-      Updated every night from the inverter, with every day included.
+      Updated every night from the inverter, good days and bad. The few days when no upload got
+      through are marked as gaps. <a href="/data/solar-daily.csv">Download the daily figures (CSV)</a>.
       {m.sample && <span class="badge-sample">demo data</span>}
     </p>
-    <p class="muted mono">{t.days} days · {range}</p>
+    <p class="muted mono">{t.days} days logged · {range}</p>
   </div>
 
   <section class="card">
@@ -102,12 +103,12 @@ const datasetJsonLd = {
     </div>
     <div class="chart"><canvas id="chart-payback" height="118" role="img" aria-label={paybackLabel}></canvas></div>
     <p class="caption">
-      {t.days} days in we're running at <strong>{Math.round((prop.pace ?? 0) * 100)}%</strong> of
-      the pace the proposal assumed. However, £{prop.unearnable_gbp} of its year-one total comes
-      from income we couldn't get for most of that time: export earned nothing until 22 September,
-      and Octopus Saving Sessions only run November to March. Counting only what's available to us now, the figure is <strong>{Math.round(((t.savings ?? 0) / prop.to_date_earnable_gbp) * 100)}%</strong>.
-      On the other hand, a summer's figures make a whole year look better than it will be, so both
-      numbers are only an early indication.
+      Over {t.days} logged days we're running at <strong>{Math.round((prop.pace ?? 0) * 100)}%</strong> of
+      the pace the proposal assumed. £{prop.unearnable_gbp} of its year-one total was income we
+      couldn't get at first: export earned nothing until 22 September, and it counted on Octopus
+      Saving Sessions, which only run November to March and which we've since stopped using.
+      Leaving each of those out until it was available, the figure is <strong>{Math.round(((t.savings ?? 0) / prop.to_date_earnable_gbp) * 100)}%</strong>.
+      We don't have a full year yet, so both will move with the seasons.
     </p>
   </section>
 
@@ -198,9 +199,10 @@ const datasetJsonLd = {
     </div>
     <div class="chart"><canvas id="chart-grid" height="110" role="img" aria-label={gridLabel}></canvas></div>
     <p class="caption">
-      Export above the line, import below. The battery covers almost everything the house needs,
-      so import only shows up on the dullest days. Every blue bar before 22 September is energy
-      exported without payment; from then on it earns 12p/kWh.
+      Export above the line, import below. In summer the battery covered almost everything the
+      house needed. Since mid-September we've been filling the battery and the car from the grid
+      overnight at the cheap rate, and the days have got shorter, so import has gone up a lot.
+      Export before 22 September was unpaid; since then it earns 12p/kWh.
     </p>
   </section>
 

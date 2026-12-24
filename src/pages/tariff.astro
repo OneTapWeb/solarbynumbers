@@ -38,18 +38,18 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
 ---
 
 <Base
-  title="The tariff"
-  description="What this UK solar, battery and Predbat home actually pays for electricity, why a plain 12-month fix is the wrong tariff once a heat pump and an EV arrive, and the modelling behind the switch to Intelligent Octopus Go."
+  title="Intelligent Octopus Go vs Agile with a battery"
+  description="We modelled Intelligent Octopus Go, Agile, Cosy, Go and a fixed tariff for a UK home with solar, a battery, an EV and a heat pump. Here are the costs."
 >
   <div class="page-head">
-    <h1>The tariff</h1>
+    <h1>Choosing an Octopus tariff for solar and a battery</h1>
     <p class="lede">
       The tariff decides what each stored kWh is worth, so it matters about as much as the
       hardware does. For the first six months we were on a
       {' '}<strong>plain 12-month fix at {pp(prev.unit_p)}p</strong>. It was already a poor fit for
       this house and would have got worse once the heat pump arrived. On 14 September we moved to
-      {' '}<strong>{elec.product}</strong>. Below is what we're on now, what we left, and the
-      modelling behind the decision.
+      {' '}<strong>{elec.product}</strong>, which our modelling puts at {gbp(chosen.net)} a year
+      against {gbp(cmp.rows[2].net)} on Agile and {gbp(left.net)} on the fix.
     </p>
   </div>
 
@@ -119,10 +119,11 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
   </div>
 
   <div class="note quiet">
-    <p><strong>VAT on electricity dropped from 5% to 0% on 1 October 2026.</strong> Every
-    electricity rate fell by about 4.8% without us doing anything. The rates above were read on
-    {' '}{ukDate(t.as_of)}, so they still include the 5%. The comparison below is already at 0%,
-    and since the change applies to every tariff, none of the rankings move.</p>
+    <p><strong>VAT on electricity dropped from 5% to 0% on 1 October 2026.</strong> The rates above
+    are what we've paid since then. Before that it was {elec.with_vat.night_p}p overnight,
+    {' '}{pp(elec.with_vat.day_p)}p by day and {pp(elec.with_vat.standing_p)}p standing charge, which
+    are the figures in our September diary entries. The comparison below is at 0% too. The change
+    applies to every tariff, so it doesn't affect the rankings.</p>
   </div>
 
   <div class="section-head" id="why"><h2>Why the fix stopped working</h2></div>
@@ -169,7 +170,7 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
       <tr><td>Night</td><td><strong>{elec.night_p}p/kWh</strong>, {elec.night_window}: {elec.night_hours} hours, and it covers the whole house as well as the car. There are also occasional smart dispatch slots outside the window.</td></tr>
       <tr><td>Day</td><td>{pp(elec.day_p)}p/kWh. That's expensive, so the aim is to buy as little as possible at this rate. The battery and the heat pump's thermal store are what let us do that.</td></tr>
       <tr><td>Standing</td><td>{pp(elec.standing_p)}p/day.</td></tr>
-      <tr><td>Timing</td><td>Live from <strong>{ukDate(elec.started)}</strong>, a few months before the heat pump goes in in December. If we'd waited for the fix to end in March 2027, we'd have spent a whole heating season on the wrong tariff.</td></tr>
+      <tr><td>Timing</td><td>Live from <strong>{ukDate(elec.started)}</strong>, well ahead of the heat pump, which is now due on 1 February 2027. If we'd waited for the fix to end in March 2027, the car would have charged at the full rate all winter.</td></tr>
     </tbody>
   </table>
 
@@ -184,7 +185,7 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
 
   <div class="note quiet">
     <p><strong>Cosy Octopus is Octopus's heat pump tariff, and it came fourth.</strong> Its
-    off-peak rate is around 14.5p against IOG's 8p, and its 16:00–19:00 peak is over 50p, which is
+    off-peak rate is around 14.5p against IOG's {elec.night_p}p, and its 16:00–19:00 peak is over 50p, which is
     when a heat pump works hardest on a cold evening. Much of what Cosy offers is flexibility that a
     15 kWh battery already gives you. If you have a battery, do the sums before assuming the heat
     pump tariff is the right one.</p>
@@ -192,20 +193,20 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
 
   <div class="cols-2" style="margin-top:1rem">
     <div class="card referral">
-      <h2 style="margin:0"><img src="/octopus-mark.png" alt="" class="octopus-logo-inline" /> Octopus · we both get £50</h2>
+      <h2 style="margin:0"><img src="/octopus-mark.png" width="180" height="180" alt="" class="octopus-logo-inline" /> Octopus · we both get £50</h2>
       <p>Thinking of switching? The site has no sponsors. The referral links are the only money it makes, and you get the
       same amount we do. You don't need solar; it works for any tariff.</p>
       <div class="cta">
-        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
+        <a class="btn octopus" href={OCTOPUS_REFERRAL} rel="noopener"><img src="/octopus-mark.png" width="180" height="180" alt="Octopus Energy" class="octopus-mark" /> Claim £50</a>
         <p class="fine mono">share.octopus.energy/lush-spark-49</p>
       </div>
     </div>
     <div class="card referral">
-      <h2 style="margin:0"><img src="/axle-logo-black.png" alt="" class="axle-logo-inline" /> Axle · we both get £25</h2>
+      <h2 style="margin:0"><img src="/axle-logo-black.png" width="2567" height="1167" alt="" class="axle-logo-inline" /> Axle · we both get £25</h2>
       <p>Got a battery already? Axle pays £1/kWh for each grid-balancing event, with a £10 monthly minimum. In events-only
       mode Predbat runs the battery the rest of the time. <a href="/stats/#axle">What it's paid us so far →</a></p>
       <div class="cta">
-        <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" alt="Axle" class="axle-mark" /> Claim £25</a>
+        <a class="btn axle" href={AXLE_REFERRAL} rel="noopener"><img src="/axle-logo-black.png" width="2567" height="1167" alt="Axle" class="axle-mark" /> Claim £25</a>
       </div>
     </div>
   </div>
@@ -251,9 +252,9 @@ const barMax = Math.max(...cmp.rows.map((r: any) => r.net));
   </p>
 
   <div class="note warn">
-    <p><strong>Lesson one:</strong> don't base a payback calculation that runs for years on one
-    tariff staying available. Octopus can withdraw a tariff whenever it likes, so model your
-    second choice as well. We hadn't, and re-planning in a hurry wasn't much fun.</p>
+    <p><strong>Don't base a payback calculation on one tariff staying available.</strong> Octopus
+    can withdraw a tariff whenever it likes, so model your second choice as well. We hadn't, and
+    had to redo our plans in a hurry.</p>
   </div>
 
   <p class="lede">
